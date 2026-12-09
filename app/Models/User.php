@@ -45,8 +45,18 @@ class User extends Authenticatable
         return $this->role === 'recepcion';
     }
 
+    /** Asistente: marca asistencia y consulta; no cambia datos ni registra pagos. */
+    public function esAsistente(): bool
+    {
+        return $this->role === 'asistente';
+    }
+
     public function rolLabel(): string
     {
-        return $this->role === 'admin' ? 'Administrador' : 'Recepción';
+        return match ($this->role) {
+            'admin' => 'Administrador',
+            'asistente' => 'Asistente',
+            default => 'Recepción',
+        };
     }
 }

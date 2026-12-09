@@ -12,7 +12,7 @@
             @endforeach
         </select>
     </form>
-    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#modalGenerar"><i class="bi bi-calendar-plus me-1"></i> Generar clases</button>
+    <button class="btn btn-light solo-editor" data-bs-toggle="modal" data-bs-target="#modalGenerar"><i class="bi bi-calendar-plus me-1"></i> Generar clases</button>
     <button class="btn btn-morado" data-bs-toggle="modal" data-bs-target="#modalHorario" onclick="nuevoHorario()"><i class="bi bi-plus-lg me-1"></i> Nuevo horario</button>
 </x-page-head>
 <p class="small text-muted mb-2">{{ $horarios->count() }} horarios en este periodo.</p>

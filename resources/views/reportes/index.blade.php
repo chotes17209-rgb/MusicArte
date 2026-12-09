@@ -23,7 +23,7 @@
             </div>
         </a>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-4 {{ auth()->user()->esAsistente() ? 'd-none' : '' }}">
         <a href="{{ route('reportes.ingresos-egresos') }}" class="text-decoration-none">
             <div class="card p-3 h-100">
                 <div class="kpi-icon mb-3"><i class="bi bi-graph-up-arrow"></i></div>
@@ -41,7 +41,7 @@
             </div>
         </a>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-4 {{ auth()->user()->esAsistente() ? 'd-none' : '' }}">
         <a href="{{ route('reportes.pagos-anual') }}" class="text-decoration-none">
             <div class="card p-3 h-100">
                 <div class="kpi-icon mb-3"><i class="bi bi-calendar-range"></i></div>
@@ -50,7 +50,7 @@
             </div>
         </a>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-4 {{ auth()->user()->esAsistente() ? 'd-none' : '' }}">
         <a href="{{ route('reportes.planilla-maestros') }}" class="text-decoration-none">
             <div class="card p-3 h-100">
                 <div class="kpi-icon mb-3"><i class="bi bi-file-earmark-person"></i></div>

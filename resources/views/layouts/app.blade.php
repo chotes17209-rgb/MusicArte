@@ -516,7 +516,7 @@
     </style>
     @stack('estilos')
 </head>
-<body>
+<body class="{{ auth()->user()?->esAsistente() ? 'rol-asistente' : '' }}">
 
 @php
     $usuarioActual = auth()->user();
@@ -549,9 +549,11 @@
 
         <div class="nav-section">Administración</div>
         <a class="nav-link {{ request()->routeIs('pagos.*') ? 'active' : '' }}" href="{{ route('pagos.index') }}" title="Pagos"><i class="bi bi-credit-card"></i> <span class="nav-text">Pagos</span></a>
+        @unless($usuarioActual->esAsistente())
         <a class="nav-link {{ request()->routeIs('egresos.*') ? 'active' : '' }}" href="{{ route('egresos.index') }}" title="Egresos"><i class="bi bi-receipt"></i> <span class="nav-text">Egresos</span></a>
         <a class="nav-link {{ request()->routeIs('caja-chica.*') ? 'active' : '' }}" href="{{ route('caja-chica.index') }}" title="Caja chica"><i class="bi bi-wallet2"></i> <span class="nav-text">Caja chica</span></a>
         <a class="nav-link {{ request()->routeIs('planilla.*') ? 'active' : '' }}" href="{{ route('planilla.index') }}" title="Planilla de maestros"><i class="bi bi-file-earmark-text"></i> <span class="nav-text">Planilla de maestros</span></a>
+        @endunless
 
         <div class="nav-section">General</div>
         <a class="nav-link {{ request()->routeIs('avisos.*') ? 'active' : '' }}" href="{{ route('avisos.index') }}" title="Avisos"><i class="bi bi-megaphone"></i> <span class="nav-text">Avisos</span></a>
@@ -1112,6 +1114,26 @@
     @endif
 </script>
 @stack('scripts')
+@if($usuarioActual->esAsistente())
+{{-- Asistente: solo marca asistencia y consulta. Se ocultan los botones de
+     crear, editar y eliminar (el servidor tambien lo impide). --}}
+<style>
+    .rol-asistente .solo-editor { display: none !important; }
+</style>
+<script>
+    (() => {
+        const EDICION = /^\s*(?:if \(window\.editarAlumno|nuevo|nueva|editar|eliminar|quitar|preparar|crear|recuperar|mostrarFormTaller|confirmarPase|calcularRango)/;
+        const ocultar = (raiz) => raiz.querySelectorAll?.('[onclick]').forEach(el => {
+            if (EDICION.test(el.getAttribute('onclick') || '')) el.classList.add('solo-editor');
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            ocultar(document);
+            new MutationObserver(cambios => cambios.forEach(c => c.addedNodes.forEach(n => { if (n.nodeType === 1) { ocultar(n); if (n.matches?.('[onclick]')) ocultar(n.parentNode); } })))
+                .observe(document.body, { childList: true, subtree: true });
+        });
+    })();
+</script>
+@endif
 </body>
 </html>
 @endif

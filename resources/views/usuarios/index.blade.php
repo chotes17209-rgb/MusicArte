@@ -60,6 +60,7 @@
                         <label class="form-label" for="usuario_role">Rol</label>
                         <select class="form-select" id="usuario_role">
                             <option value="recepcion">Recepción</option>
+                            <option value="asistente">Asistente (marca asistencia y consulta)</option>
                             <option value="admin">Administrador</option>
                         </select>
                     </div>

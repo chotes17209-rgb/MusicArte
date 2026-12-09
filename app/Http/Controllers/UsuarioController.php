@@ -89,7 +89,7 @@ class UsuarioController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($usuario?->id)],
-            'role' => 'required|in:admin,recepcion',
+            'role' => 'required|in:admin,recepcion,asistente',
             'activo' => 'nullable|boolean',
             'password' => [$usuario ? 'nullable' : 'required', 'string', Password::min(8)],
         ], [

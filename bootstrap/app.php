@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\CerrarPeriodosVencidos::class,
+            \App\Http\Middleware\LimitarAsistente::class,
         ]);
 
         $middleware->alias([

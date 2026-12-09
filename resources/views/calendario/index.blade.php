@@ -243,7 +243,7 @@
             moreLinkText: n => `+${n} más`,
             noEventsText: 'No hay clases en estas fechas',
             height: 'auto',
-            editable: window.innerWidth >= 768,
+            editable: window.innerWidth >= 768 && !document.body.classList.contains('rol-asistente'),
             eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
             eventClassNames: info => ['clase', info.event.extendedProps.estado],
             eventDidMount: function (info) {
