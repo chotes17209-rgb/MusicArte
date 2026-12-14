@@ -53,6 +53,12 @@ RUN chown -R www-data:www-data storage bootstrap/cache \
 # Configuración de Nginx
 COPY nginx.conf /etc/nginx/sites-available/default
 
+# PHP-FPM solo escucha dentro del contenedor (127.0.0.1:9000). Si escucha
+# hacia afuera, Render ve dos puertos abiertos y a veces manda las visitas
+# al 9000 en vez del 80, y la pagina no carga ("tardo demasiado en responder").
+RUN sed -i 's/^listen = .*/listen = 127.0.0.1:9000/' /usr/local/etc/php-fpm.d/zz-docker.conf \
+    && grep -q '^listen = 127.0.0.1:9000' /usr/local/etc/php-fpm.d/zz-docker.conf
+
 EXPOSE 80
 
 # Migraciones + Laravel + PHP-FPM + Nginx
