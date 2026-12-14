@@ -56,8 +56,8 @@ COPY nginx.conf /etc/nginx/sites-available/default
 # PHP-FPM solo escucha dentro del contenedor (127.0.0.1:9000). Si escucha
 # hacia afuera, Render ve dos puertos abiertos y a veces manda las visitas
 # al 9000 en vez del 80, y la pagina no carga ("tardo demasiado en responder").
-RUN sed -i 's/^listen = .*/listen = 127.0.0.1:9000/' /usr/local/etc/php-fpm.d/zz-docker.conf \
-    && grep -q '^listen = 127.0.0.1:9000' /usr/local/etc/php-fpm.d/zz-docker.conf
+# (zzz-*.conf se lee al final, asi reemplaza el "listen = 9000" de la imagen.)
+RUN printf '[www]\nlisten = 127.0.0.1:9000\n' > /usr/local/etc/php-fpm.d/zzz-solo-local.conf
 
 EXPOSE 80
 
