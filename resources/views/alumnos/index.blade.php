@@ -980,7 +980,16 @@
             });
             if (!ok.isConfirmed) return;
         }
-        const res = await maFetch(`/alumnos/talleres/${tallerId}`, { method: 'DELETE' });
+        let res = await maFetch(`/alumnos/talleres/${tallerId}`, { method: 'DELETE' });
+        if (res && res.confirmar) {
+            const r = await Swal.fire({
+                icon: 'warning', title: '¿Eliminar de todos modos?', text: res.message,
+                showCancelButton: true, reverseButtons: true, confirmButtonColor: '#b42318',
+                confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar',
+            });
+            if (!r.isConfirmed) return;
+            res = await maFetch(`/alumnos/talleres/${tallerId}?forzar=1`, { method: 'DELETE' });
+        }
         if (res && res.ok) {
             maToast('success', res.message);
             const alumnoId = document.getElementById('alumno_id').value;

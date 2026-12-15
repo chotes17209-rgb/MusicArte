@@ -132,19 +132,32 @@ class AlumnoTallerController extends Controller
      * AlumnoTaller::darDeBaja). Las clases dictadas y los pagos con
      * abonos quedan intactos.
      */
-    public function destroy(AlumnoTaller $alumnoTaller)
+    public function destroy(Request $request, AlumnoTaller $alumnoTaller)
     {
         $periodoId = $alumnoTaller->periodo_id;
         $alumno = $alumnoTaller->alumno;
 
-        // Un taller que ya estaba dado de baja se elimina de verdad, salvo que
-        // tenga asistencias marcadas o abonos (eso es historial y se conserva).
+        // Un taller que ya estaba dado de baja se elimina de verdad. Si tiene
+        // pagos cobrados no se puede (ese dinero ya entro a caja). Si solo
+        // tiene asistencias marcadas, se pide confirmar antes de borrarlas.
         if ($alumnoTaller->estado === 'inactivo') {
-            if ($alumnoTaller->tieneHistorial()) {
+            if ($alumnoTaller->pagos()->whereHas('abonos')->exists()) {
                 return response()->json([
                     'ok' => false,
-                    'message' => 'Este taller tiene asistencias o pagos registrados, por eso se conserva como historial (ya está dado de baja y no aparece en asistencia ni horarios).',
+                    'message' => 'Este taller tiene pagos cobrados, por eso se conserva como historial (ya está dado de baja y no aparece en asistencia ni horarios).',
                 ], 422);
+            }
+
+            if (! $request->boolean('forzar') && $alumnoTaller->tieneHistorial()) {
+                $marcadas = $alumnoTaller->clases()->whereHas('asistencia')->count();
+
+                return response()->json([
+                    'ok' => false,
+                    'confirmar' => true,
+                    'message' => $marcadas === 1
+                        ? 'Este taller tiene 1 clase con asistencia marcada. Si lo eliminas, también se borra esa asistencia.'
+                        : "Este taller tiene {$marcadas} clases con asistencia marcada. Si lo eliminas, también se borran esas asistencias.",
+                ]);
             }
 
             DB::transaction(fn () => $alumnoTaller->eliminarDefinitivo());
